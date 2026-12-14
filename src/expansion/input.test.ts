@@ -166,4 +166,44 @@ describe('input expansion integration', () => {
     expect(input.value).toBe('Hello!');
     expect(input.selectionStart).toBe(input.value.length);
   });
+
+  it('expands after Unicode text and punctuation without replacing surrounding text', () => {
+    const textarea = document.createElement('textarea');
+    textarea.value = '🙂, ;hello!';
+    document.body.append(textarea);
+    textarea.focus();
+    textarea.setSelectionRange(10, 10);
+    controller = new InputExpansionController(document);
+    controller.setConfig({
+      settings,
+      snippets: [{ shortcut: ';hello', content: 'Hi ✓', status: 'enabled' }],
+    });
+
+    const event = keyDown(textarea, ' ');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(textarea.value).toBe('🙂, Hi ✓ !');
+    expect(textarea.selectionStart).toBe(9);
+  });
+
+  it('handles dynamically added fields after focus changes', () => {
+    controller = new InputExpansionController(document);
+    controller.setConfig({
+      settings,
+      snippets: [{ shortcut: ';hello', content: 'Hello', status: 'enabled' }],
+    });
+
+    const modal = document.createElement('div');
+    const input = document.createElement('input');
+    input.value = ';hello';
+    modal.append(input);
+    document.body.append(modal);
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+
+    const event = keyDown(input, ' ');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(input.value).toBe('Hello ');
+  });
 });
