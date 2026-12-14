@@ -14,7 +14,7 @@ describe('library JSON import/export', () => {
 
     const result = await importLibraryJson(json, repository);
 
-    expect(result).toEqual({ importedCount: 0, skippedCount: 0, issues: [] });
+    expect(result).toEqual({ importedCount: library.snippets.length, skippedCount: 0, issues: [] });
     expect(await repository.getLibrary()).toEqual(library);
   });
 

@@ -18,7 +18,8 @@ describe('library repository', () => {
 
     const library = await repository.getLibrary();
 
-    expect(library.snippets).toEqual([]);
+    expect(library.snippets).toHaveLength(7);
+    expect(new Set(library.snippets.map((snippet) => snippet.groupId)).size).toBe(7);
     expect(library.groups).toHaveLength(7);
     expect(storage.values.get(LIBRARY_STORAGE_KEY)).toEqual(library);
   });

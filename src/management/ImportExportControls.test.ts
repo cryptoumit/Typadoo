@@ -67,7 +67,7 @@ describe('backup controls', () => {
     expect(window.confirm).toHaveBeenCalledOnce();
     expect(onImported).toHaveBeenCalledOnce();
     expect((await repository.getLibrary()).settings.theme).toBe('dark');
-    expect(container.textContent).toContain('Imported 0 snippets');
+    expect(container.textContent).toContain(`Imported ${imported.snippets.length} snippets`);
     await act(async () => root.unmount());
   });
 

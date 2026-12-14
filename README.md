@@ -85,9 +85,10 @@ The workflow runs the test, lint, build, and dependency-audit checks before pack
 
 The current data schema is version 1 and stores the complete library under the `typadoo.library`
 key in `chrome.storage.local`. The library contains snippets, groups, and settings. The first
-read initializes seven built-in groups and local settings; invalid stored data is reported rather
-than silently replaced. A 4 MiB library limit leaves room for a recovery copy within Chrome's
-local-storage quota.
+read initializes seven built-in groups, local settings, and one enabled test snippet in each group.
+These clearly labeled examples can be edited or deleted. Existing libraries are not changed when
+the defaults are updated. Invalid stored data is reported rather than silently replaced. A 4 MiB
+library limit leaves room for a recovery copy within Chrome's local-storage quota.
 
 Import is a validated full-library replacement, not a merge. Unsupported versions, unknown
 fields, invalid records, and duplicate shortcuts are rejected before storage changes. Before a

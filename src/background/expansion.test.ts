@@ -117,15 +117,21 @@ describe('expansion background authorization', () => {
     expect(response).toMatchObject({
       ok: true,
       config: {
-        snippets: [
+        snippets: expect.arrayContaining([
+          expect.objectContaining({
+            shortcut: ';test-support',
+            content: 'This is a Typadoo test snippet for General Support.',
+            status: 'enabled',
+          }),
           {
             shortcut: ';enabled',
             content: 'Enabled content',
             status: 'enabled',
           },
-        ],
+        ]),
       },
     });
+    expect((response as { config: { snippets: unknown[] } }).config.snippets).toHaveLength(8);
     expect(JSON.stringify(response)).not.toContain('Disabled content');
     expect(storageGet).toHaveBeenCalledWith('typadoo.library');
   });

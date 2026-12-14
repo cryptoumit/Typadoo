@@ -57,6 +57,7 @@ describe('snippet management workspace', () => {
   });
 
   it('shows required-field feedback and creates a snippet through the shared services', async () => {
+    const starterSnippetCount = createDefaultLibrary().snippets.length;
     const container = document.createElement('div');
     const root = createRoot(container);
 
@@ -67,7 +68,7 @@ describe('snippet management workspace', () => {
       container.querySelector<HTMLButtonElement>('.button-primary')?.click();
     });
 
-    expect(container.textContent).toContain('Your library is ready for its first snippet');
+    expect(container.textContent).toContain('Test snippet: General Support');
     const dialog = container.querySelector('dialog');
     expect(dialog).not.toBeNull();
     await act(async () => {
@@ -93,7 +94,9 @@ describe('snippet management workspace', () => {
     expect(container.textContent).toContain(';welcome');
     expect(container.textContent).toContain('Hello there.');
     expect(stored['typadoo.library']).toMatchObject({
-      snippets: [expect.objectContaining({ title: 'Welcome', shortcut: ';welcome' })],
+      snippets: expect.arrayContaining([
+        expect.objectContaining({ title: 'Welcome', shortcut: ';welcome' }),
+      ]),
     });
 
     const originalCard = Array.from(container.querySelectorAll<HTMLElement>('.snippet-card')).find(
@@ -115,13 +118,17 @@ describe('snippet management workspace', () => {
         ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(stored['typadoo.library']).toMatchObject({
-      snippets: [expect.objectContaining({ title: 'Welcome', content: 'Updated greeting.' })],
+      snippets: expect.arrayContaining([
+        expect.objectContaining({ title: 'Welcome', content: 'Updated greeting.' }),
+      ]),
     });
 
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[aria-label="Duplicate Welcome"]')?.click();
     });
-    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(2);
+    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(
+      starterSnippetCount + 2,
+    );
     expect(container.textContent).toContain('Copy of Welcome');
     expect(container.textContent).toContain(';welcome-copy');
 
@@ -136,7 +143,9 @@ describe('snippet management workspace', () => {
           ?.click();
       }
     });
-    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(1);
+    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(
+      starterSnippetCount + 1,
+    );
     expect(container.textContent).toContain('Welcome');
     expect(container.textContent).not.toContain('Copy of Welcome');
 
@@ -160,7 +169,9 @@ describe('snippet management workspace', () => {
         ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(duplicateDialog?.textContent).toContain('That shortcut is already in use.');
-    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(1);
+    expect((stored['typadoo.library'] as { snippets: unknown[] }).snippets).toHaveLength(
+      starterSnippetCount + 1,
+    );
 
     await act(async () => root.unmount());
   });
@@ -284,7 +295,9 @@ describe('snippet management workspace', () => {
     expect(updatedLibrary.groups).not.toContainEqual(
       expect.objectContaining({ id: 'group-custom' }),
     );
-    expect(updatedLibrary.snippets[0].groupId).toBe('group-internal-notes');
+    expect(updatedLibrary.snippets.find((snippet) => snippet.id === 'snippet-to-move')?.groupId).toBe(
+      'group-internal-notes',
+    );
 
     await act(async () => root.unmount());
   });

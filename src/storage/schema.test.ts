@@ -22,6 +22,20 @@ describe('library schema', () => {
       'Follow-ups',
       'Internal Notes',
     ]);
+    expect(library.snippets).toHaveLength(library.groups.length);
+    expect(library.snippets.map((snippet) => snippet.groupId)).toEqual(
+      library.groups.map((group) => group.id),
+    );
+    expect(library.snippets.every((snippet) => snippet.status === 'enabled')).toBe(true);
+    expect(library.snippets.map((snippet) => snippet.shortcut)).toEqual([
+      ';test-support',
+      ';test-troubleshooting',
+      ';test-security',
+      ';test-billing',
+      ';test-escalation',
+      ';test-followup',
+      ';test-internal',
+    ]);
     expect(library.settings.shortcutPrefix).toBe(';');
   });
 

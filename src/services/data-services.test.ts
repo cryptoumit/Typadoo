@@ -176,7 +176,9 @@ describe('snippet and group services', () => {
 
     await expect(groups.delete(custom.id)).rejects.toThrow(/write failed/);
     expect(await repository.getLibrary()).toEqual(before);
-    expect(before.snippets[0].groupId).toBe(custom.id);
+    expect(before.snippets.find((snippet) => snippet.id === 'snippet-test-general-support')?.groupId)
+      .toBe(defaultGroup.id);
+    expect(before.snippets.find((snippet) => snippet.title === 'Reply')?.groupId).toBe(custom.id);
     expect(before.settings.defaultGroupId).toBe(defaultGroup.id);
   });
 
@@ -229,6 +231,8 @@ describe('snippet and group services', () => {
 
     const library = await repository.getLibrary();
     expect(library.settings.shortcutPrefix).toBe('!');
-    expect(library.snippets[0].shortcut).toBe('!greet');
+    expect(library.snippets.find((snippet) => snippet.title === 'Greeting')?.shortcut).toBe(
+      '!greet',
+    );
   });
 });
